@@ -548,56 +548,94 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* Reserve Dialog */}
-      <Dialog open={showReserveDialog} onOpenChange={setShowReserveDialog}>
-        <DialogContent>
-          {!reservationConfirmed ? (
-            <>
-              <DialogHeader>
-                <DialogTitle>Reserve this item?</DialogTitle>
-                <DialogDescription>
-                  You're about to reserve <strong>{listing.title}</strong> for{' '}
-                  <strong>{formatPeso(listing.price)}</strong>. The seller has a limited
-                  holding period to confirm before the reservation expires.
-                </DialogDescription>
-              </DialogHeader>
+      
+{/* Reserve Dialog */}
+<Dialog open={showReserveDialog} onOpenChange={setShowReserveDialog}>
+  <DialogContent className="reserve-confirm-dialog">
+    {!reservationConfirmed ? (
+      <>
+        <DialogHeader className="reserve-confirm-header">
+          <div className="reserve-confirm-icon">
+            <Package size={30} strokeWidth={1.8} />
+          </div>
 
-              {reserveError ? (
-                <div className="listing-status-note listing-status-note--error" role="alert">
-                  {reserveError}
-                </div>
-              ) : null}
+          <div className="reserve-confirm-heading">
+            <DialogTitle className="reserve-confirm-title">
+              Reserve this item?
+            </DialogTitle>
+            <DialogDescription className="reserve-confirm-description">
+              You're about to reserve this item. Review the details below before confirming.
+            </DialogDescription>
+          </div>
+        </DialogHeader>
 
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowReserveDialog(false)}
-                  disabled={reserving}
-                >
-                  Cancel
-                </Button>
-                <Button onClick={handleConfirmReservation} disabled={reserving}>
-                  {reserving ? 'Reserving…' : 'Confirm Reservation'}
-                </Button>
-              </DialogFooter>
-            </>
-          ) : (
-            <div className="reservation-success">
-              <div className="success-icon">✓</div>
-              <DialogHeader>
-                <DialogTitle>Reservation request sent</DialogTitle>
-                <DialogDescription>
-                  The seller can now confirm your reservation. You can track its status on
-                  your profile.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <Button onClick={() => setShowReserveDialog(false)}>Done</Button>
-              </DialogFooter>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+        <div className="reserve-item-summary">
+          <div className="reserve-item-summary-label">ITEM TO RESERVE</div>
+          <div className="reserve-item-summary-name">{listing.title}</div>
+          <div className="reserve-item-summary-price">
+            {formatPeso(listing.price)}
+          </div>
+        </div>
+
+        <div className="reserve-holding-notice">
+          <div className="reserve-holding-notice-icon">
+            <Package size={18} />
+          </div>
+          <p>
+            The seller has a limited holding period to confirm before the
+            reservation expires.
+          </p>
+        </div>
+
+        {reserveError ? (
+          <div className="listing-status-note listing-status-note--error" role="alert">
+            {reserveError}
+          </div>
+        ) : null}
+
+        <DialogFooter className="reserve-confirm-footer">
+          <Button
+            variant="outline"
+            className="reserve-cancel-button"
+            onClick={() => setShowReserveDialog(false)}
+            disabled={reserving}
+          >
+            Cancel
+          </Button>
+          <Button
+            className="reserve-confirm-button"
+            onClick={handleConfirmReservation}
+            disabled={reserving}
+          >
+            {reserving ? 'Reserving…' : 'Confirm Reservation'}
+          </Button>
+        </DialogFooter>
+      </>
+    ) : (
+  <div className="reservation-success reservation-success--dialog">
+    <div className="success-icon">✓</div>
+
+    <DialogHeader className="reservation-success-header">
+      <DialogTitle>Reservation request sent</DialogTitle>
+      <DialogDescription>
+        The seller can now confirm your reservation. You can track its status on
+        your profile.
+      </DialogDescription>
+    </DialogHeader>
+
+    <DialogFooter className="reservation-success-footer">
+      <Button
+        className="reservation-success-done"
+        onClick={() => setShowReserveDialog(false)}
+      >
+        Done
+      </Button>
+    </DialogFooter>
+  </div>
+)}
+  </DialogContent>
+</Dialog>
+
     </div>
   );
 };

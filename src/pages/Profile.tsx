@@ -24,7 +24,7 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ChatBuyerModal from '../components/ChatBuyerModal';
-import DeleteListingModal from '../components/DeleteListingModal';
+import { DeleteListingConfirmModal } from '../components/ListingConfirmModals';
 import MessageSellerModal from '../components/MessageSellerModal';
 import ReportSellerModal from '../components/ReportSellerModal';
 import SellerRatingWidget from '../components/SellerRatingWidget';
@@ -1646,14 +1646,15 @@ const handleConfirmDelete = async () => {
           open={reportOpen}
           onOpenChange={setReportOpen}
           sellerName={profileName}
+          sellerId={userId}
         />
       ) : null}
-      <DeleteListingModal
+      <DeleteListingConfirmModal
           open={deleteTarget !== null}
           listingTitle={deleteTarget?.title ?? ''}
           hasReservations={deleteTarget?.hasReservations ?? false}
           busy={deletingListingId !== null && deletingListingId === deleteTarget?.id}
-          onCancel={() => setDeleteTarget(null)}
+          onOpenChange={(next) => { if (!next) setDeleteTarget(null); }}
           onConfirm={handleConfirmDelete}
         />
     </div>

@@ -926,45 +926,56 @@ const CreateListing: React.FC = () => {
         </div>
       </div>
 
-      {/* Publish Success Dialog */}
-      <Dialog open={publishOpen} onOpenChange={setPublishOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <div className="publish-success-icon">
-              <CheckCircle2 size={44} />
-            </div>
-            <DialogTitle>{isEditMode ? 'Listing Updated!' : 'Listing Published!'}</DialogTitle>
-            <DialogDescription>
-              {isEditMode
-                ? 'Your changes are live for buyers to see.'
-                : 'Your item is ready to be discovered by nearby buyers.'}
-            </DialogDescription>
-          </DialogHeader>
+      
+{/* Publish Success Dialog */}
+<Dialog open={publishOpen} onOpenChange={setPublishOpen}>
+  <DialogContent className="publish-success-dialog">
+    <DialogHeader className="publish-success-header">
+      <div className="publish-success-icon">
+        <CheckCircle2 size={48} strokeWidth={1.8} />
+      </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setPublishOpen(false);
-                if (savedListingId)
-                  navigate(`/listing/${savedListingId}`, { state: viewListingState });
-              }}
-            >
-              View Listing
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                setPublishOpen(false);
-                navigate('/dashboard');
-              }}
-            >
-              Back to Browse
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <div className="publish-success-message">
+        <DialogTitle className="publish-success-title">
+          {isEditMode ? 'Listing Updated!' : 'Listing Published!'}
+        </DialogTitle>
+
+        <DialogDescription className="publish-success-description">
+          {isEditMode
+            ? 'Your changes are live for buyers to see.'
+            : 'Your item is ready to be discovered by nearby buyers.'}
+        </DialogDescription>
+      </div>
+    </DialogHeader>
+
+    <DialogFooter className="publish-success-footer">
+      <Button
+        type="button"
+        variant="outline"
+        className="publish-success-secondary"
+        onClick={() => {
+          setPublishOpen(false);
+          if (savedListingId)
+            navigate(`/listing/${savedListingId}`, { state: viewListingState });
+        }}
+      >
+        View Listing
+      </Button>
+
+      <Button
+        type="button"
+        className="publish-success-primary"
+        onClick={() => {
+          setPublishOpen(false);
+          navigate('/dashboard');
+        }}
+      >
+        Back to Browse
+      </Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+
 
       {/* Preview Dialog (mobile) */}
       <Dialog open={previewDialogOpen} onOpenChange={setPreviewDialogOpen}>

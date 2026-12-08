@@ -352,7 +352,7 @@
   border-radius: 18px;
   font-size: 0.9rem;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .fm-bubble--me {
@@ -662,33 +662,30 @@
 }
 
 
-/* Fix message text wrapping inside chat bubbles */
-.fm-bubble {
-  width: fit-content;
-  max-width: min(75%, 320px);
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  word-break: normal;
-  flex-shrink: 1;
+/* Message text wrapping inside chat bubbles.
+   The row is the width reference (a definite width), so the wrap can take up
+   to 80% of it. The bubble then sizes to its text and only wraps at that cap.
+   NOTE: do not use `overflow-wrap: anywhere` or `width: fit-content` +
+   percentage max-width on the bubble. Those make the bubble's min-content
+   width one character wide, which collapses it and stacks the letters
+   vertically. `break-word` still breaks long URLs but doesn't shrink the box. */
+.fm-message-row {
+  width: 100%;
 }
 
 .fm-bubble-wrap {
-  width: fit-content;
-  max-width: 100%;
+  max-width: 80%;
   min-width: 0;
 }
 
-.fm-bubble-wrap .fm-bubble {
+.fm-bubble {
   flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
-
-/* Keep long URLs or unbroken strings from overflowing */
-.fm-bubble--me,
-.fm-bubble--them {
-  overflow-wrap: anywhere;
-}
-
 
 /* ---------- In-chat delete confirmation modal ---------- */
 
@@ -707,7 +704,7 @@
 
 .fm-delete-modal {
   width: 100%;
-  max-width: 320px;
+  max-width: 340px; padding: 22px 20px 20px;
   padding: 24px;
   border: 1px solid var(--color-border, #e5e5e0);
   border-radius: 20px;
@@ -737,7 +734,7 @@
 
 .fm-delete-modal p {
   margin: 0;
-  color: var(--color-text-muted, #64748b);
+  color: var(--color-text-secondary, #64748b);
   font-size: 0.86rem;
   line-height: 1.55;
 }
@@ -755,14 +752,14 @@
 }
 
 .fm-delete-modal__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;
 }
 
 .fm-delete-modal__actions button {
   display: inline-flex;
-  flex: 1;
+  flex: 1 1 8.5rem;
+  white-space: nowrap;
+  padding: 9px 10px;
   align-items: center;
   justify-content: center;
   gap: 7px;

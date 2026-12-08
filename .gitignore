@@ -27,3 +27,4 @@ dist-ssr
 .temp_verify/
 .env
 tsconfig.tsbuildinfo
+result-*.json

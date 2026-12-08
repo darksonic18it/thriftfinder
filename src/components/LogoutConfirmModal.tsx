@@ -1,16 +1,7 @@
-import React from 'react'
 import { LogOut, X } from 'lucide-react'
+import React from 'react'
 
-import { Button } from './ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from './ui/dialog'
-import './LogoutConfirmModal.css'
+import ConfirmDialog from './ConfirmDialog'
 
 interface LogoutConfirmModalProps {
   open: boolean
@@ -25,31 +16,18 @@ const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   onConfirm,
 }) => {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="logout-confirm-modal">
-        <div className="logout-confirm-icon" aria-hidden="true">
-          <LogOut size={24} />
-        </div>
-
-        <DialogHeader className="logout-confirm-header">
-          <DialogTitle className="logout-confirm-title">Log out?</DialogTitle>
-          <DialogDescription className="logout-confirm-description">
-            You'll be signed out of your ThriftFinder account on this device.
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogFooter className="logout-confirm-footer">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            <X size={16} aria-hidden="true" />
-            Cancel
-          </Button>
-          <Button type="button" className="logout-confirm-btn" onClick={onConfirm}>
-            <LogOut size={16} aria-hidden="true" />
-            Log Out
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onConfirm={onConfirm}
+      tone="danger"
+      icon={<LogOut size={24} />}
+      title="Log out?"
+      description="You'll be signed out of your ThriftFinder account on this device."
+      confirmLabel="Log Out"
+      confirmIcon={<LogOut size={16} aria-hidden="true" />}
+      cancelIcon={<X size={16} aria-hidden="true" />}
+    />
   )
 }
 

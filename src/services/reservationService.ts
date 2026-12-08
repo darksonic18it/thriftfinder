@@ -1,11 +1,12 @@
-import { supabase } from '../lib/supabaseClient'
 import { describeError } from '../lib/listingMappers'
+import { supabase } from '../lib/supabaseClient'
 import type {
   Reservation,
   ReservationWithListing,
   ServiceResult,
   UUID,
 } from '../types/database'
+import { profileService } from './profileService'
 
 /**
  * Reservation service — FR-006 (reserve item) and FR-007 (status tracking).
@@ -24,10 +25,12 @@ import type {
  * into sentences a buyer or seller can understand.
  */
 
+// NOTE: seller names are NOT embedded here. Other users' profile rows are
+// private (RLS), so seller names are loaded with profileService instead.
 const SELECT_WITH_LISTING =
   'id, listing_id, buyer_id, status, expires_at, resolved_at, created_at, updated_at, ' +
-  'listing:listings(id, title, price, city, seller_id, status, seller:profiles!seller_id(id, full_name))'
-  
+  'listing:listings(id, title, price, city, seller_id, status)'
+
 async function requireUserId(): Promise<
   { userId: UUID; error: null } | { userId: null; error: { message: string } }
 > {
@@ -107,7 +110,27 @@ export const reservationService = {
       console.error('[reservationService.getMyReservations]', error)
       return { data: null, error: describeError(error, 'Could not load your reservations.') }
     }
-    return { data: (data ?? []) as unknown as ReservationWithListing[], error: null }
+
+    // Seller names come from the safe RPC, not from a join on profiles.
+    const rows = (data ?? []) as unknown as ReservationWithListing[]
+    const sellerIds = rows
+      .map((r) => r.listing?.seller_id)
+      .filter((id): id is UUID => Boolean(id))
+    const displays = await profileService.getProfileDisplays(sellerIds)
+
+    const merged = rows.map((r) => {
+      if (!r.listing) return r
+      const d = displays[r.listing.seller_id]
+      return {
+        ...r,
+        listing: {
+          ...r.listing,
+          seller: d ? { id: d.id, full_name: d.full_name } : null,
+        },
+      }
+    }) as unknown as ReservationWithListing[]
+
+    return { data: merged, error: null }
   },
 
   /** Reservations other people placed on the signed-in user's listings. */
@@ -178,24 +201,16 @@ export const reservationService = {
   },
 
   // -------------------------------------------------------------------
-  // FR-008 (OPTIONAL — only works if migration 05 was applied)
+  // FR-008
   // -------------------------------------------------------------------
   /**
-   * Lazily expire overdue Pending reservations, as specified in the SRS
-   * implementation note for FR-008. Safe to call when migration 05 has NOT
-   * been applied: the missing-function error is swallowed and it becomes a
-   * no-op, so core Phase 2 keeps working either way.
+   * Expiry is now handled by the database: a pg_cron job
+   * ("expire-due-reservations") runs expire_due_reservations() every
+   * 5 minutes. The function is not callable from the browser, so this is
+   * kept as a no-op so existing callers do not break.
    */
   async expireDue(): Promise<number> {
-    const { data, error } = await supabase.rpc('expire_due_reservations')
-    if (error) {
-      // 42883 = undefined_function -> migration 05 not applied. Not an error.
-      if (error.code !== '42883' && !/does not exist|not find the function/i.test(error.message)) {
-        console.error('[reservationService.expireDue]', error)
-      }
-      return 0
-    }
-    return typeof data === 'number' ? data : 0
+    return 0
   },
 }
 

@@ -584,4 +584,201 @@
   flex-shrink: 0;
 }
 
+/* =========================================
+   RESERVATION CONFIRMATION DIALOG
+   ========================================= */
+
+.reserve-confirm-dialog {
+  width: calc(100% - 2rem);
+  max-width: 460px !important;
+  padding: 2rem !important;
+  border-radius: 1.25rem !important;
+}
+
+.reserve-confirm-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.reserve-confirm-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(99, 102, 241, 0.10);
+  color: var(--color-primary);
+}
+
+.reserve-confirm-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.reserve-confirm-title {
+  font-size: 1.45rem !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  text-align: center;
+}
+
+.reserve-confirm-description {
+  max-width: 340px;
+  font-size: 0.92rem !important;
+  line-height: 1.65 !important;
+  text-align: center;
+  color: var(--color-text-secondary) !important;
+}
+
+.reserve-item-summary {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  background: var(--color-bg-secondary);
+}
+
+.reserve-item-summary-label {
+  margin-bottom: 0.55rem;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.reserve-item-summary-name {
+  color: var(--color-text-primary);
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.reserve-item-summary-price {
+  margin-top: 0.45rem;
+  color: var(--color-primary);
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.reserve-holding-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(245, 158, 11, 0.09);
+  color: var(--color-text-secondary);
+}
+
+.reserve-holding-notice-icon {
+  flex-shrink: 0;
+  color: #d97706;
+  margin-top: 0.1rem;
+}
+
+.reserve-holding-notice p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.reserve-confirm-footer {
+  display: grid !important;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.reserve-confirm-footer button {
+  width: 100%;
+  min-height: 46px;
+  white-space: normal;
+  font-weight: 750;
+}
+
+.reserve-cancel-button,
+.reserve-confirm-button {
+  min-height: 46px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .reserve-confirm-dialog {
+    max-width: calc(100% - 1.5rem) !important;
+    padding: 1.4rem !important;
+  }
+
+  .reserve-confirm-title {
+    font-size: 1.3rem !important;
+  }
+
+  .reserve-confirm-footer {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark mode */
+[data-theme='dark'] .reserve-confirm-icon {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .reserve-holding-notice {
+  background: rgba(245, 158, 11, 0.10);
+}
+/* Reservation Success State */
+
+.reservation-success--dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 1.25rem;
+  padding: 0.75rem 0 0.25rem;
+  text-align: center;
+}
+
+.reservation-success-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  text-align: center;
+}
+
+.reservation-success-header h2 {
+  font-size: 1.4rem !important;
+  font-weight: 800 !important;
+  line-height: 1.35 !important;
+}
+
+.reservation-success-header p {
+  max-width: 340px;
+  font-size: 0.95rem !important;
+  line-height: 1.7 !important;
+  color: var(--color-text-secondary) !important;
+}
+
+.reservation-success-footer {
+  display: flex !important;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.reservation-success-done {
+  width: 100% !important;
+  min-height: 48px;
+  border-radius: 0.7rem !important;
+  font-size: 1rem !important;
+  font-weight: 750 !important;
+}
 

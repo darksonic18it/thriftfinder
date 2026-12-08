@@ -1,6 +1,8 @@
+import { Trash2 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { reviewService } from '../services/reviewService';
 import type { SellerReviewRow, SellerReviewSummary } from '../types/database';
+import ConfirmDialog from './ConfirmDialog';
 import PeekRating from './PeekRating';
 import './SellerReviews.css';
 
@@ -37,6 +39,7 @@ const SellerReviewsList: React.FC<SellerReviewsListProps> = ({
   const [loadingMore, setLoadingMore] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -79,11 +82,11 @@ const SellerReviewsList: React.FC<SellerReviewsListProps> = ({
   };
 
   const handleDelete = async (reviewId: string) => {
-    if (!window.confirm('Delete your review? This cannot be undone.')) return;
     setDeletingId(reviewId);
     setActionError(null);
     const result = await reviewService.deleteReview(reviewId);
     setDeletingId(null);
+    setConfirmDeleteId(null);
     if (result.error) {
       setActionError(result.error.message);
       return;
@@ -186,7 +189,7 @@ const SellerReviewsList: React.FC<SellerReviewsListProps> = ({
                   <button
                     type="button"
                     className="seller-reviews__delete"
-                    onClick={() => void handleDelete(review.id)}
+                    onClick={() => setConfirmDeleteId(review.id)}
                     disabled={deletingId === review.id}
                   >
                     {deletingId === review.id ? 'Deleting…' : 'Delete my review'}
@@ -214,6 +217,22 @@ const SellerReviewsList: React.FC<SellerReviewsListProps> = ({
           {loadingMore ? 'Loading…' : 'Show more reviews'}
         </button>
       ) : null}
+       <ConfirmDialog
+        open={confirmDeleteId !== null}
+        onOpenChange={(next) => {
+          if (!next) setConfirmDeleteId(null);
+        }}
+        onConfirm={() => {
+          if (confirmDeleteId) void handleDelete(confirmDeleteId);
+        }}
+        busy={deletingId !== null}
+        tone="danger"
+        icon={<Trash2 size={24} />}
+        title="Delete your review?"
+        description="Your review will be permanently removed. This cannot be undone."
+        confirmLabel="Delete Review"
+        busyLabel="Deleting…"
+      />
     </div>
   );
 };

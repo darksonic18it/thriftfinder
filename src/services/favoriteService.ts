@@ -1,6 +1,7 @@
-import { supabase } from '../lib/supabaseClient'
-import { describeError } from '../lib/listingMappers'
-import type { ServiceResult, UUID } from '../types/database'
+import { describeError } from '../lib/listingMappers';
+import { supabase } from '../lib/supabaseClient';
+import type { ServiceResult, UUID } from '../types/database';
+import { profileService } from './profileService';
 
 /**
  * OPTIONAL MODULE — requires migration 04.
@@ -13,11 +14,10 @@ import type { ServiceResult, UUID } from '../types/database'
 async function requireUserId(): Promise<
   { userId: UUID; error: null } | { userId: null; error: { message: string } }
 > {
-  const { data, error } = await supabase.auth.getUser()
-  if (error || !data?.user) {
-    return { userId: null, error: { message: 'Sign in to save items.' } }
-  }
-  return { userId: data.user.id, error: null }
+  const { data } = await supabase.auth.getSession()
+  const user = data.session?.user
+  if (!user) return { userId: null, error: { message: 'Sign in to save items.' } }
+  return { userId: user.id, error: null }
 }
 
 export const favoriteService = {
@@ -206,36 +206,12 @@ async getMyFavoriteListings(): Promise<
   ]
 
   // 3. Get seller names separately.
-  const sellerMap = new Map<UUID, string>()
-
-  if (sellerIds.length > 0) {
-    const { data: profiles, error: profilesError } = await supabase
-      .from('profiles')
-      .select('id, full_name')
-      .in('id', sellerIds)
-
-    if (profilesError) {
-      console.error(
-        '[favoriteService.getMyFavoriteListings:profiles]',
-        profilesError
-      )
-
-      return {
-        data: null,
-        error: describeError(
-          profilesError,
-          'Could not load seller information.'
-        ),
-      }
-    }
-
-    for (const profile of profiles ?? []) {
-      sellerMap.set(
-        profile.id as UUID,
-        profile.full_name ?? 'Unknown seller'
-      )
-    }
-  }
+  // 3. Get seller names via the safe RPC helper.
+const displays = await profileService.getProfileDisplays(sellerIds)
+const sellerMap = new Map<UUID, string>()
+for (const id of sellerIds) {
+  sellerMap.set(id, displays[id]?.full_name || 'Unknown seller')
+}
 
   // 4. Build the final Saved Items card data.
   const rows = listingRows.map((r) => {

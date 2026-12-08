@@ -114,24 +114,39 @@ const ReportListing: React.FC = () => {
         </Link>
 
         {submitted ? (
-          <div className="report-success" role="status">
-            <CheckCircle2 size={48} aria-hidden="true" className="report-success-icon" />
-            <h2>Report submitted</h2>
-            <p>
-              Thanks for helping keep ThriftFinder safe. We take every report
-              seriously and will review it against our{' '}
-              <Link to="/terms#conduct">Terms and Conditions</Link>.
-            </p>
-            <div className="report-actions report-actions--center">
-              <Button type="button" onClick={goBackToListing}>
-                Back to listing
-              </Button>
-              <Button type="button" variant="outline" onClick={() => navigate(backTo)}>
-                Keep browsing
-              </Button>
+            <div className="report-success report-success--enhanced" role="status">
+              <div className="report-success-icon-wrap">
+                <CheckCircle2 size={42} aria-hidden="true" />
+              </div>
+
+              <h2>Report submitted</h2>
+
+              <p>
+                Thanks for helping keep ThriftFinder safe. We take every report
+                seriously and will review it against our{' '}
+                <Link to="/terms#conduct">Terms and Conditions</Link>.
+              </p>
+
+              <div className="report-success-actions">
+                <Button
+                  type="button"
+                  className="report-success-primary"
+                  onClick={goBackToListing}
+                >
+                  Back to listing
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="report-success-secondary"
+                  onClick={() => navigate(backTo)}
+                >
+                  Keep browsing
+                </Button>
+              </div>
             </div>
-          </div>
-        ) : (
+          ) : (
           <form onSubmit={handleSubmit} noValidate>
             <p className="legal-intro">
               Tell us what's wrong with this listing. Reports are reviewed by the

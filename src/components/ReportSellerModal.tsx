@@ -1,5 +1,9 @@
-import React, { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { submitReport } from '../services/reportService';
+import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from './ReportListingModal';
+import './ReportListingModal.css';
+import { Button } from './ui/button';
 import {
   Dialog,
   DialogContent,
@@ -8,14 +12,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
-import { Button } from './ui/button';
-import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS } from './ReportListingModal';
-import './ReportListingModal.css';
 
 export interface ReportSellerModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   sellerName: string;
+  sellerId?: string;
 }
 
 /**
@@ -27,7 +29,9 @@ const ReportSellerModal: React.FC<ReportSellerModalProps> = ({
   open,
   onOpenChange,
   sellerName,
+  sellerId,
 }) => {
+
   const [reason, setReason] = useState('');
   const [details, setDetails] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -47,14 +51,20 @@ const ReportSellerModal: React.FC<ReportSellerModalProps> = ({
     onOpenChange(next);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!reason) {
       setValidationError('Please select a reason for reporting this seller.');
       return;
     }
+    if (!sellerId) return;
     setValidationError(null);
-    setReportSubmitted(true);
+    try {
+      await submitReport({ targetType: 'user', targetId: sellerId, reason, details });
+      setReportSubmitted(true);
+    } catch (e) {
+      setValidationError(e instanceof Error ? e.message : 'Could not send your report.');
+    }
   };
 
   return (
