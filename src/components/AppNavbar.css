@@ -257,7 +257,7 @@
 
 /* Dropdown */
 .app-navbar-profile-menu {
-  background: var(--color-card-bg) !important;
+  background: var(--color-bg-elevated) !important;
   border-color: var(--color-border) !important;
   color: var(--color-text-primary) !important;
   box-shadow: var(--shadow-lg) !important;
