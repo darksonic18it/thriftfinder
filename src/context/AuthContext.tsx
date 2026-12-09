@@ -109,7 +109,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setProfile(await profileService.getProfileById(userId))
   }, [userId])
 
-  const signUp = useCallback(
+    const signUp = useCallback(
     async (email: string, password: string, fullName: string) => {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(),
@@ -123,6 +123,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (error) {
         return {
           error: error.message,
+          needsEmailConfirmation: false,
+        }
+      }
+
+      // Supabase hides duplicate emails: it "succeeds" but returns no identities.
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        return {
+          error: 'An account with this email already exists. Please log in or reset your password.',
           needsEmailConfirmation: false,
         }
       }
