@@ -14,6 +14,7 @@ import RequireAuth from './components/RequireAuth';
 import ScrollToTop from './components/ScrollToTop';
 
 import SellAuthModal from './components/SellAuthModal';
+import { useAuth } from './context/AuthContext';
 import { AuthGateProvider } from './context/AuthGateContext';
 
 import './App.css';
@@ -47,6 +48,7 @@ function LandingPage() {
 
 function AppShell() {
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const isProfileRoute =
     location.pathname === '/profile' ||
@@ -61,9 +63,10 @@ function AppShell() {
     location.pathname === '/my-listings' ||
     location.pathname.startsWith('/edit-listing/') ||
     (location.pathname.startsWith('/listing/') &&
-      ['/dashboard', '/saved-items', '/my-listings', '/profile'].includes(
-        (location.state as { from?: string } | null)?.from ?? ''
-      ));
+      (isAuthenticated ||
+        ['/dashboard', '/saved-items', '/my-listings', '/profile'].includes(
+          (location.state as { from?: string } | null)?.from ?? ''
+        )));
 
   return (
     <div className="app">
