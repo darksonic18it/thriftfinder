@@ -95,8 +95,7 @@ const AUDIENCE = [
  * Temporary Unsplash photo — swap for your real founders photo later
  * (any ~3:2 image works; it is cropped with object-fit: cover).
  */
-const FOUNDERS_PHOTO =
-  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1600&auto=format&fit=crop';
+const FOUNDERS_PHOTO = '/team/founders.png';
 
 /** Temporary reference copy — swap names/bios/links any time. */
 const FOUNDERS = [
