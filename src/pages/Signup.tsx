@@ -31,6 +31,7 @@ const Signup: React.FC = () => {
   const [errors, setErrors] = useState<SignupErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [needsConfirm, setNeedsConfirm] = useState(false);
   const [welcomeTitle, setWelcomeTitle] = useState<string>('');
 
   const errorSummaryId = useMemo(() => 'signup-error-summary', []);
@@ -68,7 +69,7 @@ const Signup: React.FC = () => {
     const normalizedName = fullName.trim();
 
     setSubmitting(true);
-    const { error } = await signUp(email, password, normalizedName);
+    const { error, needsEmailConfirmation } = await signUp(email, password, normalizedName);
     setSubmitting(false);
 
     if (error) {
@@ -76,7 +77,7 @@ const Signup: React.FC = () => {
       setErrors({ email: error });
       return;
     }
-
+    setNeedsConfirm(needsEmailConfirmation);
     setWelcomeTitle(`Welcome, ${normalizedName}!`);
     setSuccess(true);
   };
@@ -289,8 +290,21 @@ const Signup: React.FC = () => {
                   </div>
 
                   <h1 className="signup-success-title">{welcomeTitle || 'You’re in!'}</h1>
-                  <p className="signup-success-desc">Your account is ready. Next, log in to start browsing and managing your listings.</p>
+                  <p className="signup-success-desc">
+                    {needsConfirm
+                      ? 'Your account has been created. Before you log in, please confirm your email address.'
+                      : 'Your account is ready. Next, log in to start browsing and managing your listings.'}
+                  </p>
 
+                  {needsConfirm ? (
+                    <div className="signup-confirm-note">
+                      <strong>Check your email</strong>
+                      <span>
+                        We sent a confirmation link to <b>{email}</b>. Click it to activate your account.
+                        If you don't see it, check your spam folder.
+                      </span>
+                    </div>
+                  ) : null}
                   <div className="signup-success-actions">
                     <Button
                       type="button"
